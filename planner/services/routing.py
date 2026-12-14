@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import requests
 from django.conf import settings
 
-ORS_URL = "https://api.openrouteservice.org/v2/directions/{profile}/geojson"
+ORS_URL = "{base}/v2/directions/{profile}/geojson"
 METERS_PER_MILE = 1609.344
 
 
@@ -27,7 +27,7 @@ def fetch_route(start_lat, start_lon, end_lat, end_lon) -> Route:
 
     try:
         response = requests.post(
-            ORS_URL.format(profile=settings.ORS_PROFILE),
+            ORS_URL.format(base=settings.ORS_BASE_URL.rstrip("/"), profile=settings.ORS_PROFILE),
             json={
                 "coordinates": [[start_lon, start_lat], [end_lon, end_lat]],
                 "instructions": False,  # we only need the line, keeps the response small

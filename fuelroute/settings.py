@@ -150,6 +150,8 @@ REST_FRAMEWORK = {
 ORS_API_KEY = os.getenv("ORS_API_KEY", "")
 ORS_TIMEOUT_SECONDS = float(os.getenv("ORS_TIMEOUT_SECONDS", "15"))
 ORS_PROFILE = os.getenv("ORS_PROFILE", "driving-car")
+# api.openrouteservice.org was retired on 2026-11-24 in favour of api.heigit.org.
+ORS_BASE_URL = os.getenv("ORS_BASE_URL", "https://api.heigit.org/openrouteservice")
 VEHICLE_RANGE_MILES = 500
 VEHICLE_MPG = 10
 STATION_SEARCH_RADIUS_MILES = 10

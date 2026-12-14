@@ -1,0 +1,317 @@
+{
+  "info": {
+    "name": "Fuel Route Planner",
+    "description": "Requests for the Spotter fuel route API. Set base_url (default http://127.0.0.1:8000). Run request 1 before request 2 to see the cache.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Long trip - Los Angeles to New York",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+              "const s = pm.response.json().summary;",
+              "pm.test(\"total fuel cost returned\", () => pm.expect(s.total_fuel_cost).to.be.a(\"number\"));",
+              "console.log(`routing calls: ${s.routing_calls}, cached: ${s.served_from_cache}, ${s.computed_in_ms} ms`);",
+              "pm.test(\"several fuel stops on a 2,800-mile trip\", () => pm.expect(s.fuel_stops).to.be.above(3));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Coast to coast: about 2,800 miles, so several fuel stops are needed.",
+        "url": {
+          "raw": "{{base_url}}/api/v1/route/?start=Los Angeles, CA&finish=New York, NY",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Los Angeles, CA"
+            },
+            {
+              "key": "finish",
+              "value": "New York, NY"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. Same trip again - served from cache",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+              "const s = pm.response.json().summary;",
+              "pm.test(\"total fuel cost returned\", () => pm.expect(s.total_fuel_cost).to.be.a(\"number\"));",
+              "console.log(`routing calls: ${s.routing_calls}, cached: ${s.served_from_cache}, ${s.computed_in_ms} ms`);",
+              "pm.test(\"no routing API call\", () => pm.expect(s.routing_calls).to.eql(0));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Run right after request 1: no routing call, answered from cache in a few ms.",
+        "url": {
+          "raw": "{{base_url}}/api/v1/route/?start=Los Angeles, CA&finish=New York, NY",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Los Angeles, CA"
+            },
+            {
+              "key": "finish",
+              "value": "New York, NY"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. Medium trip - Dallas to Chicago",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+              "const s = pm.response.json().summary;",
+              "pm.test(\"total fuel cost returned\", () => pm.expect(s.total_fuel_cost).to.be.a(\"number\"));",
+              "console.log(`routing calls: ${s.routing_calls}, cached: ${s.served_from_cache}, ${s.computed_in_ms} ms`);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "",
+        "url": {
+          "raw": "{{base_url}}/api/v1/route/?start=Dallas, TX&finish=Chicago, IL",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Dallas, TX"
+            },
+            {
+              "key": "finish",
+              "value": "Chicago, IL"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. Cheapest fuel, any number of stops (stop_penalty=0)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+              "const s = pm.response.json().summary;",
+              "pm.test(\"total fuel cost returned\", () => pm.expect(s.total_fuel_cost).to.be.a(\"number\"));",
+              "console.log(`routing calls: ${s.routing_calls}, cached: ${s.served_from_cache}, ${s.computed_in_ms} ms`);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Same route as request 3, re-optimised without the per-stop penalty. Reuses the cached route.",
+        "url": {
+          "raw": "{{base_url}}/api/v1/route/?start=Dallas, TX&finish=Chicago, IL&stop_penalty=0",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Dallas, TX"
+            },
+            {
+              "key": "finish",
+              "value": "Chicago, IL"
+            },
+            {
+              "key": "stop_penalty",
+              "value": "0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. Short trip with a full tank - no stop needed",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+              "const s = pm.response.json().summary;",
+              "pm.test(\"total fuel cost returned\", () => pm.expect(s.total_fuel_cost).to.be.a(\"number\"));",
+              "console.log(`routing calls: ${s.routing_calls}, cached: ${s.served_from_cache}, ${s.computed_in_ms} ms`);",
+              "pm.test(\"no fuel stop needed\", () => pm.expect(s.fuel_stops).to.eql(0));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "",
+        "url": {
+          "raw": "{{base_url}}/api/v1/route/?start=Austin, TX&finish=Houston, TX&start_tank=full",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Austin, TX"
+            },
+            {
+              "key": "finish",
+              "value": "Houston, TX"
+            },
+            {
+              "key": "start_tank",
+              "value": "full"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. Error - misspelled city",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"400 with a suggestion\", () => { pm.response.to.have.status(400); pm.expect(pm.response.json().detail).to.include(\"Did you mean\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Shows the 'Did you mean: Dallas, TX?' suggestion.",
+        "url": {
+          "raw": "{{base_url}}/api/v1/route/?start=Dalas, TX&finish=Chicago, IL",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Dalas, TX"
+            },
+            {
+              "key": "finish",
+              "value": "Chicago, IL"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "7. Health check",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"stations loaded\", () => pm.expect(pm.response.json().stations_loaded).to.eql(6626));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/health/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "health",
+            ""
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    }
+  ]
+}

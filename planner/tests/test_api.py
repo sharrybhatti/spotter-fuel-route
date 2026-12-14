@@ -95,8 +95,17 @@ class RoutePlanAPI(TestCase):
         self.assertEqual(response.json()["error"], "no_fuel_in_range")
 
     def test_map_page_and_health(self, fetch):
-        self.assertContains(self.client.get("/map/"), "leaflet", status_code=200)
+        page = self.client.get("/map/")
+        self.assertContains(page, "leaflet", status_code=200)
+        self.assertContains(page, "planner/app.js")
         self.assertEqual(self.client.get("/api/v1/health/").json()["stations_loaded"], 6626)
+
+    def test_station_points_for_the_globe(self, fetch):
+        data = self.client.get("/api/v1/stations/points/").json()
+        self.assertEqual(data["count"], 6626)
+        lat, lon, price = data["points"][0]
+        self.assertTrue(18 < lat < 72 and -180 < lon < -66 and price > 0)
+        fetch.assert_not_called()
 
 
 @override_settings(ORS_API_KEY="test-key", ORS_BASE_URL="https://ors.example/ors")

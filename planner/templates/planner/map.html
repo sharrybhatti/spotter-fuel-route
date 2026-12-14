@@ -1,124 +1,140 @@
-<!doctype html>
+{% load static %}<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fuel Route Planner</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E2%9B%BD%3C/text%3E%3C/svg%3E">
+  <meta name="description" content="Plan a US road trip on the cheapest fuel: 6,626 truck stops, 500-mile tank, 10 mpg.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2240%22 fill=%22%23ffb347%22/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <style>
-    * { box-sizing: border-box; }
-    :root { color-scheme: light; }
-    body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1f2933; display: flex; height: 100vh; }
-    aside { width: 380px; padding: 18px; overflow-y: auto; border-right: 1px solid #e4e7eb; background: #fafbfc; }
-    #map { flex: 1; }
-    h1 { font-size: 18px; margin: 0 0 12px; }
-    form { display: grid; gap: 8px; margin-bottom: 14px; }
-    label { font-size: 12px; color: #52606d; display: grid; gap: 3px; }
-    input, select { background: #fff; color: #1f2933; }
-    input, select, button { font: inherit; padding: 7px 9px; border: 1px solid #cbd2d9; border-radius: 6px; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    button { background: #1d4ed8; color: #fff; border: 0; cursor: pointer; font-weight: 600; }
-    button:disabled { opacity: .6; cursor: wait; }
-    .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 14px; }
-    .card { background: #fff; border: 1px solid #e4e7eb; border-radius: 8px; padding: 8px 10px; }
-    .card b { display: block; font-size: 17px; }
-    .card span { font-size: 12px; color: #616e7c; }
-    .stop { background: #fff; border: 1px solid #e4e7eb; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; cursor: pointer; }
-    .stop:hover { border-color: #1d4ed8; }
-    .stop .n { display: inline-block; width: 22px; height: 22px; border-radius: 50%; background: #16a34a; color: #fff; text-align: center; font-weight: 700; margin-right: 6px; }
-    .muted { color: #616e7c; font-size: 12px; }
-    .error { background: #fdecea; border: 1px solid #f5c2bc; color: #8a1c12; padding: 10px; border-radius: 8px; }
-    .pin { width: 26px; height: 26px; border-radius: 50%; background: #16a34a; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
-    .pin.end { background: #1f2933; }
-  </style>
+  <link rel="stylesheet" href="{% static 'planner/app.css' %}">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
-<body>
-<aside>
-  <h1>Fuel Route Planner</h1>
-  <form id="f">
-    <label>Start <input name="start" required placeholder="Dallas, TX"></label>
-    <label>Finish <input name="finish" required placeholder="Chicago, IL"></label>
-    <div class="row">
-      <label>Start tank
-        <select name="start_tank"><option value="empty">empty</option><option value="full">full</option></select>
-      </label>
-      <label>Stop penalty ($)<input name="stop_penalty" type="number" min="0" max="100" step="1" value="10"></label>
+<body class="state-hero">
+
+  <!-- 3-D globe: every dot is one of the 6,626 truck stops, coloured by diesel price -->
+  <div id="globe" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- Landing -->
+  <section class="hero" id="hero">
+    <p class="eyebrow"><span class="dot"></span> Fuel Route Planner · 6,626 US truck stops</p>
+    <h1 class="hero-title">
+      <span class="line"><span>Cross the country</span></span>
+      <span class="line"><span>on the <em>cheapest</em> fuel.</span></span>
+    </h1>
+    <p class="hero-sub">Pick two US cities. We route the trip, scan every truck stop along it and choose where to fill up &mdash; 500-mile tank, 10&nbsp;mpg.</p>
+
+    <form class="plan-form" id="hero-form" autocomplete="off">
+      <div class="field">
+        <label for="h-start">From</label>
+        <input id="h-start" name="start" required placeholder="Los Angeles, CA" list="cities">
+      </div>
+      <button type="button" class="swap" title="Swap start and finish" aria-label="Swap start and finish">⇄</button>
+      <div class="field">
+        <label for="h-finish">To</label>
+        <input id="h-finish" name="finish" required placeholder="New York, NY" list="cities">
+      </div>
+      <button class="cta" type="submit"><span>Plan route</span><i>→</i></button>
+      <details class="advanced">
+        <summary>Options</summary>
+        <div class="adv-grid">
+          <label>Start tank
+            <select name="start_tank"><option value="empty">Empty &mdash; buy all fuel on the way</option><option value="full">Full &mdash; leave with 500 mi</option></select>
+          </label>
+          <label>Stop penalty <output id="h-pen-out">$10</output>
+            <input type="range" name="stop_penalty" min="0" max="50" step="1" value="10">
+          </label>
+        </div>
+      </details>
+    </form>
+
+    <div class="chips" id="chips">
+      <button data-s="Los Angeles, CA" data-f="New York, NY">LA → New York</button>
+      <button data-s="Dallas, TX" data-f="Chicago, IL">Dallas → Chicago</button>
+      <button data-s="Seattle, WA" data-f="Miami, FL">Seattle → Miami</button>
+      <button data-s="Denver, CO" data-f="Atlanta, GA">Denver → Atlanta</button>
     </div>
-    <button id="go">Plan route</button>
-  </form>
-  <div id="out" class="muted">Enter a start and finish in the USA.</div>
-</aside>
-<div id="map"></div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script>
-const map = L.map("map").setView([39.5, -98.35], 4);
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  // OSM's tile policy requires a Referer header; Django's default policy would strip it.
-  maxZoom: 19, referrerPolicy: "strict-origin-when-cross-origin",
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-}).addTo(map);
-const layer = L.layerGroup().addTo(map);
-const form = document.getElementById("f"), out = document.getElementById("out"), go = document.getElementById("go");
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const pin = (text, cls = "") => L.divIcon({ className: "", html: `<div class="pin ${cls}">${esc(text)}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] });
-const money = n => "$" + Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-async function plan(params) {
-  go.disabled = true; out.innerHTML = '<span class="muted">Planning…</span>';
-  try {
-    const res = await fetch("/api/v1/route/?" + params.toString());
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || JSON.stringify(data));
-    draw(data);
-  } catch (e) {
-    out.innerHTML = `<div class="error">${esc(e.message)}</div>`;
-  } finally { go.disabled = false; }
-}
-
-function draw(d) {
-  layer.clearLayers();
-  const line = L.geoJSON(d.route, { style: { color: "#1d4ed8", weight: 5, opacity: .8 } }).addTo(layer);
-  L.marker([d.start.lat, d.start.lon], { icon: pin("A", "end") }).bindPopup("Start: " + esc(d.start.resolved)).addTo(layer);
-  L.marker([d.finish.lat, d.finish.lon], { icon: pin("B", "end") }).bindPopup("Finish: " + esc(d.finish.resolved)).addTo(layer);
-  const markers = d.fuel_stops.map(s => L.marker([s.lat, s.lon], { icon: pin(s.stop) })
-    .bindPopup(`<b>${esc(s.name)}</b><br>${esc(s.address)}<br>${esc(s.city)}, ${esc(s.state)}<br>` +
-               `$${s.price_per_gallon}/gal · ${s.gallons} gal · <b>${money(s.cost)}</b><br>Mile ${s.mile_marker}`)
-    .addTo(layer));
-  map.fitBounds(line.getBounds(), { padding: [30, 30] });
-
-  const s = d.summary;
-  out.innerHTML = `
-    <div class="muted">${esc(d.start.resolved)} → ${esc(d.finish.resolved)}</div>
-    <div class="cards">
-      <div class="card"><b>${money(s.total_fuel_cost)}</b><span>total fuel cost</span></div>
-      <div class="card"><b>${s.fuel_stops}</b><span>fuel stops</span></div>
-      <div class="card"><b>${s.distance_miles.toLocaleString()} mi</b><span>${s.drive_time_hours} h driving</span></div>
-      <div class="card"><b>${s.fuel_purchased_gallons} gal</b><span>avg ${s.average_price_paid ? "$" + s.average_price_paid : "-"}/gal</span></div>
+    <div class="legend">
+      <span>Diesel price</span><i class="grad"></i><span class="mono" id="legend-range">$2.69 – $6.40</span>
     </div>
-    ${d.fuel_stops.map((x, i) => `<div class="stop" data-i="${i}"><span class="n">${x.stop}</span><b>${esc(x.name)}</b>
-      <div class="muted">${esc(x.city)}, ${esc(x.state)} · mile ${x.mile_marker} · $${x.price_per_gallon}/gal</div>
-      <div>${x.gallons} gal → <b>${money(x.cost)}</b></div></div>`).join("")}
-    <p class="muted">${s.routing_calls} routing API call(s) · ${s.served_from_cache ? "served from cache · " : ""}${s.computed_in_ms} ms ·
-      ${s.stations_considered} stations within ${s.search_radius_miles} mi of the route</p>`;
-  out.querySelectorAll(".stop").forEach(el => el.onclick = () => {
-    const m = markers[el.dataset.i]; map.setView(m.getLatLng(), 11); m.openPopup();
-  });
-}
+  </section>
 
-form.onsubmit = e => {
-  e.preventDefault();
-  const p = new URLSearchParams(new FormData(form));
-  history.replaceState(null, "", "?" + p.toString());
-  plan(p);
-};
+  <!-- Planner -->
+  <main class="app" id="app" aria-live="polite">
+    <aside class="panel" id="panel">
+      <header class="panel-head">
+        <button class="brand" id="home" title="Back to start">◉ Fuel Route Planner</button>
+        <form class="plan-form compact" id="app-form" autocomplete="off">
+          <input name="start" required placeholder="From" list="cities" aria-label="From">
+          <input name="finish" required placeholder="To" list="cities" aria-label="To">
+          <input type="hidden" name="start_tank" value="empty">
+          <input type="hidden" name="stop_penalty" value="10">
+          <button class="cta small" type="submit" aria-label="Plan route">→</button>
+        </form>
+      </header>
 
-const q = new URLSearchParams(location.search);
-for (const [k, v] of q) if (form.elements[k]) form.elements[k].value = v;
-if (q.get("start") && q.get("finish")) plan(q);
-</script>
+      <div class="globe-slot" id="globe-slot"></div>
+
+      <div class="loading" id="loading" hidden>
+        <ol>
+          <li>Geocoding start &amp; finish</li>
+          <li>Requesting route (1 API call)</li>
+          <li>Scanning truck stops along the route</li>
+          <li>Optimising fuel stops</li>
+        </ol>
+      </div>
+
+      <div class="error" id="error" hidden></div>
+
+      <div class="results" id="results" hidden>
+        <p class="trip mono" id="trip"></p>
+        <div class="stats">
+          <div class="stat big"><span class="k">Total fuel cost</span><b class="v mono" id="s-cost">$0</b></div>
+          <div class="stat"><span class="k">Fuel stops</span><b class="v mono" id="s-stops">0</b></div>
+          <div class="stat"><span class="k">Distance</span><b class="v mono" id="s-miles">0</b></div>
+          <div class="stat"><span class="k">Avg $/gal</span><b class="v mono" id="s-avg">–</b></div>
+          <div class="stat"><span class="k">Gallons bought</span><b class="v mono" id="s-gal">0</b></div>
+        </div>
+
+        <div class="tank">
+          <div class="tank-head"><span>Tank level along the route</span><span class="mono" id="tank-note"></span></div>
+          <svg id="tank-svg" viewBox="0 0 400 90" preserveAspectRatio="none"></svg>
+        </div>
+
+        <ol class="stops" id="stops"></ol>
+
+        <p class="meta mono" id="meta"></p>
+        <a class="json-link mono" id="json-link" target="_blank" rel="noopener">View raw JSON ↗</a>
+      </div>
+    </aside>
+
+    <div id="map"></div>
+  </main>
+
+  <datalist id="cities">
+    <option value="Los Angeles, CA"><option value="New York, NY"><option value="Chicago, IL">
+    <option value="Dallas, TX"><option value="Houston, TX"><option value="Phoenix, AZ">
+    <option value="Seattle, WA"><option value="Miami, FL"><option value="Denver, CO">
+    <option value="Atlanta, GA"><option value="Nashville, TN"><option value="Salt Lake City, UT">
+    <option value="Kansas City, MO"><option value="Las Vegas, NV"><option value="Boston, MA">
+  </datalist>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script type="module" src="{% static 'planner/app.js' %}"></script>
 </body>
 </html>

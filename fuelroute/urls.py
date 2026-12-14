@@ -3,7 +3,7 @@ from django.urls import include, path
 from django.views.generic import RedirectView
 
 urlpatterns = [
-    path("", RedirectView.as_view(url="/map/?start=Dallas, TX&finish=Chicago, IL")),
+    path("", RedirectView.as_view(url="/map/")),
     path("admin/", admin.site.urls),
     path("", include("planner.urls")),
 ]

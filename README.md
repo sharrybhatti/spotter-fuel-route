@@ -9,7 +9,9 @@ cheapest places to buy fuel along it (500-mile tank, 10 mpg), and the total fuel
 - **Optimal stop selection**: dynamic programming, checked in tests against an exhaustive search.
 - **Fast**: everything except the routing call takes ~50–150 ms; cached trips return in under 10 ms.
 
-![Los Angeles to New York: 6 fuel stops, $794.31](docs/map-la-ny.png)
+![Landing page: a 3-D globe of all 6,626 truck stops, coloured by diesel price](docs/ui-hero.png)
+
+![Los Angeles to New York: 6 fuel stops, $794.31](docs/ui-la-ny.png)
 
 ---
 
@@ -35,7 +37,7 @@ python manage.py runserver
 Then open:
 
 - **API:** http://127.0.0.1:8000/api/v1/route/?start=Dallas,%20TX&finish=Chicago,%20IL
-- **Map:** http://127.0.0.1:8000/map/?start=Dallas,%20TX&finish=Chicago,%20IL
+- **App:** http://127.0.0.1:8000/ (or a direct link: http://127.0.0.1:8000/map/?start=Dallas,%20TX&finish=Chicago,%20IL)
 - **Postman:** import `postman_collection.json` (7 requests with built-in checks).
 
 A free key comes from https://account.heigit.org (OpenRouteService moved from
@@ -104,6 +106,19 @@ Response (Dallas, TX → Chicago, IL, route coordinates shortened):
 | 502 | `routing_failed` | the routing provider failed or timed out |
 
 `GET /api/v1/health/` returns `{"status": "ok", "stations_loaded": 6626}`.
+`GET /api/v1/stations/points/` returns every station as `[lat, lon, price]` (used by the globe).
+
+### Front end (`/map/`)
+
+A single page that only consumes the JSON API above:
+
+- **Landing:** a three.js globe built from the data itself. Each of the 6,626 points is a truck stop, coloured by diesel price (green = cheap, red = expensive).
+- **Planning:** GSAP drives the transitions. The request is sent at the same moment the transition starts, so the routing call overlaps the animation.
+- **Results:**
+  - The globe shrinks into the side panel and turns to show the route.
+  - A Leaflet map draws the route, then drops in numbered stop pins.
+  - The panel shows the totals, a tank-level chart (fuel draining and refilling along the trip) and a timeline of the stops.
+- **Accessibility:** respects `prefers-reduced-motion`.
 
 ---
 
@@ -230,7 +245,9 @@ planner/
     stations.py                stations along the route (KD-tree)
     optimizer.py               DP solver + greedy reference
     trip.py                    ties it together, caching, response
-  views.py, serializers.py, urls.py, templates/planner/map.html
+  views.py, serializers.py, urls.py
+  templates/planner/map.html   single-page UI
+  static/planner/app.js, app.css   three.js globe, GSAP animations, Leaflet map
   tests/                       optimizer, geocoding, corridor, API, routing client
 postman_collection.json, Dockerfile, docker-compose.yml, .github/workflows/ci.yml
 ```

@@ -8,6 +8,7 @@ from .serializers import RouteQuerySerializer
 from .services.geocoding import LocationError
 from .services.optimizer import InfeasibleRouteError
 from .services.routing import RoutingError
+from .services.stations import get_station_index
 from .services.trip import plan_trip
 
 
@@ -41,9 +42,18 @@ class RoutePlanView(APIView):
 
 class HealthView(APIView):
     def get(self, request):
-        from .services.stations import get_station_index
-
         return Response({"status": "ok", "stations_loaded": len(get_station_index())})
+
+
+class StationPointsView(APIView):
+    """Compact [lat, lon, price] list of every station, used by the 3-D globe on the map page."""
+
+    def get(self, request):
+        index = get_station_index()
+        points = [[round(s.lat, 3), round(s.lon, 3), round(float(s.price), 3)] for s in index.stations]
+        response = Response({"count": len(points), "points": points})
+        response["Cache-Control"] = "public, max-age=86400"
+        return response
 
 
 def route_map(request):

@@ -150,7 +150,8 @@
               "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
               "const s = pm.response.json().summary;",
               "pm.test(\"total fuel cost returned\", () => pm.expect(s.total_fuel_cost).to.be.a(\"number\"));",
-              "console.log(`routing calls: ${s.routing_calls}, cached: ${s.served_from_cache}, ${s.computed_in_ms} ms`);"
+              "console.log(`routing calls: ${s.routing_calls}, cached: ${s.served_from_cache}, ${s.computed_in_ms} ms`);",
+              "pm.test(\"route reused from cache\", () => pm.expect(s.routing_calls).to.eql(0));"
             ]
           }
         }
@@ -158,9 +159,9 @@
       "request": {
         "method": "GET",
         "header": [],
-        "description": "Same route as request 3, re-optimised without the per-stop penalty. Reuses the cached route.",
+        "description": "Same trip as request 1, re-optimised without the per-stop penalty. Reuses the cached route: 0 routing calls.",
         "url": {
-          "raw": "{{base_url}}/api/v1/route/?start=Dallas, TX&finish=Chicago, IL&stop_penalty=0",
+          "raw": "{{base_url}}/api/v1/route/?start=Los Angeles, CA&finish=New York, NY&stop_penalty=0",
           "host": [
             "{{base_url}}"
           ],
@@ -173,11 +174,11 @@
           "query": [
             {
               "key": "start",
-              "value": "Dallas, TX"
+              "value": "Los Angeles, CA"
             },
             {
               "key": "finish",
-              "value": "Chicago, IL"
+              "value": "New York, NY"
             },
             {
               "key": "stop_penalty",

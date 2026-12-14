@@ -133,6 +133,9 @@ MAILERS = {
 }
 
 
+# Map tiles (OpenStreetMap) require a Referer header on cross-origin requests.
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+
 # Cache: repeated route requests are served from here without calling the routing API.
 CACHES = {
     "default": {

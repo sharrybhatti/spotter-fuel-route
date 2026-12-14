@@ -1,6 +1,8 @@
 Django==6.1.4
 djangorestframework==3.18.3
+gunicorn==27.0.1
 numpy==2.5.5
 python-dotenv==1.2.4
 requests==2.34.2
 scipy==1.18.1
+whitenoise==6.12.0

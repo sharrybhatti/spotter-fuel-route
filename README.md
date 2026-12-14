@@ -38,6 +38,7 @@ Then open:
 
 - **API:** http://127.0.0.1:8000/api/v1/route/?start=Dallas,%20TX&finish=Chicago,%20IL
 - **App:** http://127.0.0.1:8000/ (or a direct link: http://127.0.0.1:8000/map/?start=Dallas,%20TX&finish=Chicago,%20IL)
+- **Swagger UI:** http://127.0.0.1:8000/api/docs/ (interactive "Try it out" console; OpenAPI schema at `/api/schema/`).
 - **Postman:** import `postman_collection.json` (7 requests with built-in checks).
 
 A free key comes from https://account.heigit.org (OpenRouteService moved from

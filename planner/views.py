@@ -1,5 +1,7 @@
 from django.shortcuts import render
 from django.urls import reverse
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -18,6 +20,16 @@ class RoutePlanView(APIView):
     Returns the route (GeoJSON), the cheapest fuel stops and the total fuel cost.
     """
 
+    @extend_schema(
+        summary="Plan a trip with the cheapest fuel stops",
+        parameters=[RouteQuerySerializer],
+        responses={
+            200: OpenApiResponse(OpenApiTypes.OBJECT, description="Route, fuel stops, total cost"),
+            400: OpenApiResponse(OpenApiTypes.OBJECT, description="invalid_parameters / invalid_location"),
+            422: OpenApiResponse(OpenApiTypes.OBJECT, description="no_fuel_in_range"),
+            502: OpenApiResponse(OpenApiTypes.OBJECT, description="routing_failed"),
+        },
+    )
     def get(self, request):
         query = RouteQuerySerializer(data=request.query_params)
         if not query.is_valid():
@@ -41,6 +53,7 @@ class RoutePlanView(APIView):
 
 
 class HealthView(APIView):
+    @extend_schema(summary="Health check", responses={200: OpenApiTypes.OBJECT})
     def get(self, request):
         return Response({"status": "ok", "stations_loaded": len(get_station_index())})
 
@@ -48,6 +61,7 @@ class HealthView(APIView):
 class StationPointsView(APIView):
     """Compact [lat, lon, price] list of every station, used by the 3-D globe on the map page."""
 
+    @extend_schema(summary="All stations as [lat, lon, price]", responses={200: OpenApiTypes.OBJECT})
     def get(self, request):
         index = get_station_index()
         points = [[round(s.lat, 3), round(s.lon, 3), round(float(s.price), 3)] for s in index.stations]

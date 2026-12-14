@@ -35,9 +35,7 @@ class RoutePlanView(APIView):
         except RoutingError as exc:
             return _error(status.HTTP_502_BAD_GATEWAY, "routing_failed", exc)
 
-        result["map_url"] = request.build_absolute_uri(
-            reverse("route-map") + "?" + request.GET.urlencode()
-        )
+        result["map_url"] = request.build_absolute_uri(reverse("route-map") + "?" + request.GET.urlencode())
         return Response(result)
 
 

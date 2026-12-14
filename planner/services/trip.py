@@ -23,11 +23,12 @@ def plan_trip(start: str, finish: str, start_tank: str = "empty", stop_penalty: 
     started = time.perf_counter()
     origin, destination = resolve_location(start), resolve_location(finish)
 
-    result_key = _key("plan", origin.lat, origin.lon, destination.lat, destination.lon, start_tank, stop_penalty)
+    result_key = _key(
+        "plan", origin.lat, origin.lon, destination.lat, destination.lon, start_tank, stop_penalty
+    )
     cached = cache.get(result_key)
     if cached is not None:
-        cached["summary"].update(routing_calls=0, served_from_cache=True,
-                                 computed_in_ms=_elapsed_ms(started))
+        cached["summary"].update(routing_calls=0, served_from_cache=True, computed_in_ms=_elapsed_ms(started))
         return cached
 
     route, routing_calls = _get_route(origin, destination)
@@ -66,7 +67,8 @@ def plan_trip(start: str, finish: str, start_tank: str = "empty", stop_penalty: 
             "total_fuel_cost": float(total_cost),
             "average_price_paid": (
                 float(_round(total_cost / Decimal(str(plan.total_gallons)), "0.001"))
-                if plan.total_gallons else None
+                if plan.total_gallons
+                else None
             ),
             "fuel_stops": len(plan.stops),
             "stop_penalty": stop_penalty,
@@ -128,7 +130,7 @@ def simplify_line(coords, tolerance_deg: float = 0.0005) -> list[list[float]]:
         if last - first < 2:
             continue
         a, b = points[first], points[last]
-        segment = points[first + 1:last]
+        segment = points[first + 1 : last]
         ab = b - a
         length = np.hypot(*ab)
         if length == 0:

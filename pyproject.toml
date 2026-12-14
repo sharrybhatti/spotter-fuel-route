@@ -1,0 +1,11 @@
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["planner/migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ", "SIM"]
+ignore = ["SIM905"]  # "A B C".split() reads better than a 51-item list literal
+
+[tool.ruff.lint.per-file-ignores]
+"planner/tests/*" = ["E741"]

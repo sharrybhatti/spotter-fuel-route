@@ -75,6 +75,7 @@ def _on_route(candidates, route_miles):
 # Dynamic programming solver (used by the API)
 # ---------------------------------------------------------------------------
 
+
 def plan_fuel_stops(
     candidates: list[Candidate],
     route_miles: float,
@@ -138,9 +139,7 @@ def plan_fuel_stops(
     for i in range(len(positions) - 1, -1, -1):
         fuel_before_buy = int(choices[i][fuel_after_buy])
         if fuel_before_buy < fuel_after_buy:
-            stops.append(
-                _purchase(by_position[positions[i]], (fuel_after_buy - fuel_before_buy) * step, mpg)
-            )
+            stops.append(_purchase(by_position[positions[i]], (fuel_after_buy - fuel_before_buy) * step, mpg))
         previous = positions[i - 1] if i > 0 else 0
         fuel_after_buy = fuel_before_buy + (positions[i] - previous)
 
@@ -163,6 +162,7 @@ def _drive(cost: np.ndarray, distance: int, from_pos: int, to_pos: int, step: fl
 # ---------------------------------------------------------------------------
 # Greedy reference solver (optimal when stops are free)
 # ---------------------------------------------------------------------------
+
 
 def plan_fuel_stops_greedy(
     candidates: list[Candidate],

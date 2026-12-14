@@ -61,8 +61,10 @@ class StationIndex:
         pad_lat = radius_miles / 69.0
         pad_lon = radius_miles / (69.0 * max(np.cos(np.radians(np.abs(lat).max())), 0.2))
         in_box = np.nonzero(
-            (self.lat >= lat.min() - pad_lat) & (self.lat <= lat.max() + pad_lat)
-            & (self.lon >= lon.min() - pad_lon) & (self.lon <= lon.max() + pad_lon)
+            (self.lat >= lat.min() - pad_lat)
+            & (self.lat <= lat.max() + pad_lat)
+            & (self.lon >= lon.min() - pad_lon)
+            & (self.lon <= lon.max() + pad_lon)
         )[0]
         if in_box.size == 0:
             return []
@@ -78,7 +80,7 @@ class StationIndex:
                 price=self.prices[station_idx],
                 station=self.stations[station_idx],
             )
-            for station_idx, route_idx in zip(in_box[keep], nearest[keep])
+            for station_idx, route_idx in zip(in_box[keep], nearest[keep], strict=True)
         ]
 
 

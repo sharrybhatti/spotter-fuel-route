@@ -35,8 +35,10 @@ def resolve_location(text: str) -> Location:
     match = _COORD_RE.match(text)
     if match:
         lat, lon = float(match.group(1)), float(match.group(2))
-        if not (US_BOUNDS["lat"][0] <= lat <= US_BOUNDS["lat"][1]
-                and US_BOUNDS["lon"][0] <= lon <= US_BOUNDS["lon"][1]):
+        if not (
+            US_BOUNDS["lat"][0] <= lat <= US_BOUNDS["lat"][1]
+            and US_BOUNDS["lon"][0] <= lon <= US_BOUNDS["lon"][1]
+        ):
             raise LocationError(f"'{text}' is outside the USA.")
         return Location(label=f"{lat:.5f},{lon:.5f}", lat=lat, lon=lon)
 
